@@ -1,0 +1,28 @@
+# Internal-only scripts with real cluster paths -- not part of the public release
+scripts_private/
+
+# Checkpoints: only darcy/for/darcy_for.pkl (eval-only weights) is tracked
+# (via Git LFS -- see README); the rest (other equations, training-state-*.pt,
+# the numbered network-snapshot-*.pkl kept for our own resume testing) stay
+# local-only and get hosted elsewhere (Zenodo) later.
+ckpts/*
+!ckpts/darcy/
+ckpts/darcy/*
+!ckpts/darcy/for/
+ckpts/darcy/for/*
+!ckpts/darcy/for/darcy_for.pkl
+
+# Output dirs
+outputs/
+results/
+
+# OS files
+.DS_Store
+Thumbs.db
+**/__pycache__/
+**/.ipynb_checkpoints/
+
+# Slurm logs
+slurm*
+
+wandb/

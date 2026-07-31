@@ -1,0 +1,68 @@
+# Experiment Metadata
+equation: "helmholtz"
+mode: "forward"
+run_name: "helmholtz_128_final_for"
+
+# Data Configuration
+data: "datasets/DiffusionPDE/training/helmholtz/"
+validate_data: "datasets/DiffusionPDE/testing/helmholtz.mat"
+dataset: "diffusion_pde_helmholtz"
+main_dataset: "DiffusionPDE"
+sigma_data: 0.5
+
+# Model Configuration
+cond: true
+model_type: "SongUNOResidual"
+
+model_channels: 64
+num_blocks: 4
+channel_mult: [1, 2, 4, 4]
+resolution: 128
+train_downsample: true
+normalizer: "ScaledGaussian"
+
+### Unified Training Task Probabilities
+unified_task_prob_full_fwd: 0.5
+unified_task_prob_full_inv: 0.0
+unified_task_prob_sparse_fwd: 0.4
+unified_task_prob_sparse_inv: 0.0
+unified_task_prob_uncond: 0.1
+sparse_obs_range_start: 0.01
+sparse_obs_range_end: 0.5
+
+# Neural Operator Configuration
+spectral_conv: "tucker"
+fmult: 1.0
+rank: 0.1
+noise_src: "grf"
+rbf_scale: 0.05
+
+# PDE Residual config
+guided_pde_residual_mode: true
+pde_residual_mode: "freq_complex"
+pde_residual_gate_type: "scalar"
+use_alpha: true
+use_gating: true
+gating_mode: 1
+normalize_pde_residual: true
+pde_res_in_denorm: true  # residual computed on denormalized (physical-unit) a/u, not normalized-space
+
+# Training Configuration
+batch_gpu: 90
+duration: 39
+seed: 33
+workers: 4
+lr: 1.0e-4
+lr_rampup: 5
+use_fast_math: true
+
+# Logging and Checkpointing
+tick: 10
+snap: 50
+dump: 50
+pde_plot_ticks: 10
+
+# WandB Configuration
+wandb_mode: online
+wandb_project: exps_current_final
+wandb_team: physics-diffusion
