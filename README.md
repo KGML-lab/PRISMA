@@ -1,13 +1,4 @@
-<!--
-TODO before release:
-  [ ] Write a real project description / abstract paragraph (anonymized).
-  [ ] Add a "Citation" section -- anonymized placeholder while under review.
-  [ ] Final full-text read-through for identity leaks once content is real.
--->
-
-## Diffusion-Based Neural Operator for Solving PDEs
-
-*(TODO: real description goes here.)*
+## PRISMA: Improving the Accuracy–Latency Frontier of Diffusion-based PDE Solvers Using Physics-Informed Spectral Attention
 
 ### Environment Setup
 
@@ -37,9 +28,9 @@ cd neuraloperator && git checkout dev_refactor && pip install -e . && cd ..
 ```bash
 torchrun --standalone --nproc_per_node=3 train.py \
   --config=darcy_128_final_for.yaml \
-  --user=your_name \
-  --project_prefix=/path/to/your/data_root \
-  --scratch_prefix=/path/to/your/output_root \
+  --user=name \
+  --project_prefix=/path/to/data_root \
+  --scratch_prefix=/path/to/output_root \
   --num_gpus=3
 ```
 
@@ -52,14 +43,14 @@ To resume: add `--resume=<path>/training-state-<kimg>.pt` (the matching
 
 ### Evaluation
 
-A pretrained Darcy-forward checkpoint is included at
-`ckpts/darcy/for/darcy_for.pkl` so you can evaluate without training first:
+A pretrained Darcy-forward checkpoint is available at
+`ckpts/darcy/for/darcy_for.pkl` for evaluation without training first:
 
 ```bash
 python eval_checkpoint.py \
   --config=darcy_128_final_for.yaml \
   --checkpoint=ckpts/darcy/for/darcy_for.pkl \
-  --data=/path/to/your/DiffusionPDE/testing/darcy.mat \
+  --data=/path/to/DiffusionPDE/testing/darcy.mat \
   --steps=50 --num=1000 --batch=50 --test_mode=full
 ```
 
@@ -73,12 +64,21 @@ DiffusionPDE benchmark's datasets: [training data](https://drive.google.com/file
 [test data](https://drive.google.com/file/d/1HdkeCKMLvDN_keIBTijOFYrRcA3Quy0l/view?usp=sharing)
 (links from the [DiffusionPDE repo](https://github.com/jhhuangchloe/DiffusionPDE),
 see Credits). Unzip so paths match each config's `data:`/`validate_data:`
-fields (joined with your `--project_prefix`).
+fields (joined with `--project_prefix`).
 
-Kolmogorov flow uses `dataset_generation/kolmogorov/prepare_kolmogorov_nexttime_mat.py`
-to prepare the sliding-window `.mat` files. `dataset_generation/{burgers,non-bounded-ns,static}/`
-contain data-generation scripts for those PDEs (training code for those isn't
-part of this release; data generation is included for reference).
+Kolmogorov flow uses the dataset from [Shu, Li, and Farimani (2023), "A
+Physics-informed Diffusion Model for High-fidelity Flow Field
+Reconstruction"](https://arxiv.org/abs/2211.14680). The original simulations
+are generated with a pseudo-spectral solver under periodic boundary
+conditions, with the initial vorticity field sampled from a Gaussian random
+field, downsampled to a 256x256 grid. We formulate this as next-step
+prediction (as with the Navier-Stokes experiments) so the PDE residual stays
+physically meaningful, giving a training set of ~12K samples and a test set
+of 600 samples. `dataset_generation/kolmogorov/prepare_kolmogorov_nexttime_mat.py`
+prepares the sliding-window `.mat` files this repo's dataset class expects.
+
+`dataset_generation/{burgers,non-bounded-ns,static}/` contain data-generation
+scripts for those PDEs.
 
 ### Checking Posterior Behavior / Uncertainty
 
@@ -94,14 +94,16 @@ output that `evaluate_checkpoints.py` can optionally write via
 ## Credits
 
 `dnnlib`, `torch_utils`, `training`, and `train.py` are derived from the
-[EDM codebase](https://github.com/NVlabs/edm) by Tero Karras, Miika Aittala,
-Timo Aila, and Samuli Laine, originally shared under the
+[EDM codebase](https://github.com/NVlabs/edm), originally shared under the
 [Attribution-NonCommercial-ShareAlike 4.0 International License](https://github.com/NVlabs/edm/blob/main/LICENSE.txt).
 
-This work also builds on [DiffusionPDE: Generative PDE-Solving Under Partial
-Observation](https://github.com/jhhuangchloe/DiffusionPDE) (Huang, Yang, Wang,
-and Park; NeurIPS 2024) for its benchmark datasets and problem setup.
+This work also builds on [DiffusionPDE](https://github.com/jhhuangchloe/DiffusionPDE)
+(NeurIPS 2024) for its benchmark datasets and problem setup.
 
-## Citation
+The UNO/FNO spectral layers use the [`neuraloperator` fork](https://github.com/christopher-beckham/neuraloperator)
+(`dev_refactor` branch), itself built on [neuraloperator](https://neuraloperator.github.io/neuraloperator/dev/index.html),
+shared under the [MIT license](https://github.com/neuraloperator/neuraloperator/blob/main/LICENSE).
 
-*(TODO: anonymized placeholder while under review.)*
+Parts of the conditional diffusion sampling setup are adapted from
+[`cond-diffusion-operators-edm`](https://github.com/neuraloperator/cond-diffusion-operators-edm)
+("EDM in function spaces"), shared under the MIT license.

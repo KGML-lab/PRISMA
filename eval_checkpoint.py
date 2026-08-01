@@ -3,7 +3,7 @@
 Unlike evaluate_checkpoints.py (which sweeps across many checkpoints in a training
 run's own output directory, keyed by kimg intervals, and needs that run's
 training_options.json to reconstruct dataset/loss settings), this script only needs:
-  - one of the public configs/*.yaml files (to reconstruct the same dataset/loss
+  - one of the configs/*.yaml files (to reconstruct the same dataset/loss
     settings the checkpoint was trained with -- reusing train.py's own
     build_model_config(), not a copy of the logic)
   - a path to a single checkpoint .pkl file (any filename, no kimg-suffix required)

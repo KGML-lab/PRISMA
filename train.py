@@ -88,9 +88,8 @@ def load_and_update_config(opts):
 # Build the dataset/network/loss/sampler config dict from a fully-resolved
 # `opts` (i.e. after load_and_update_config). Factored out of main() so that
 # eval_checkpoint.py can reconstruct the exact same config a checkpoint was
-# trained with -- from our public configs/*.yaml, not the training run's own
-# training_options.json (which embeds real cluster paths and isn't part of
-# the public release) -- without duplicating this logic and risking drift.
+# trained with, directly from a configs/*.yaml file, without duplicating
+# this logic and risking drift between the two.
 def build_model_config(opts):
     c = dnnlib.EasyDict()
 

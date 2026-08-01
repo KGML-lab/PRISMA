@@ -76,7 +76,7 @@ def deterministic_edm_sampler(
 
 #----------------------------------------------------------------------------
 # Generalized ablation sampler, representing the superset of all sampling
-# methods discussed in the paper. Adjusted to be determinstis from Chris's cond diffusion repo #TODO
+# methods discussed in the paper. Adjusted to be deterministic.
 
 def deterministic_ablation_sampler(
     net, latents, class_labels=None, randn_like=torch.randn_like,
@@ -217,9 +217,8 @@ def edm_sampler(
     t_steps = torch.cat([net.round_sigma(t_steps), torch.zeros_like(t_steps[:1])]) # t_N = 0
 
     # Initialize PDE residual tracking if requested. Also triggered by profile_timing
-    # (rebuttal Task 3) so the wall-clock breakdown has somewhere to accumulate --
-    # callers that pass neither flag (e.g. evaluate_rollout_ns.py/_v2.py, which import
-    # this function directly and are unaware of profile_timing) see no change at all.
+    # so the wall-clock breakdown has somewhere to accumulate -- callers that pass
+    # neither flag see no change at all.
     if pde_res_tracking or profile_timing:
         pde_residual_stats = {
             'timestep_stats': [],  # Will store stats for each timestep
@@ -645,8 +644,8 @@ def parse_int_list(s):
 @click.option('--use_grf_latents',         help='Use GRF-based latents instead of standard Gaussian noise', type=bool, default=False)
 @click.option('--rbf_noise', help='Use RBF-based noise', type=bool, default=False)        
 @click.option('--save_predictions', help='Save predicted fields at each timestep along with PDE residuals', type=bool, default=False)
-@click.option('--pde_res_tracking', help='Track prediction + PDE residual across every denoising timestep of a single trajectory, for convergence analysis (rebuttal Tasks 1+2)', type=bool, default=False)
-@click.option('--profile_timing', help='Time the PDE-residual computation vs. network forward pass per denoising step, for wall-clock breakdown analysis (rebuttal Task 3)', type=bool, default=False)
+@click.option('--pde_res_tracking', help='Track prediction + PDE residual across every denoising timestep of a single trajectory, for convergence analysis', type=bool, default=False)
+@click.option('--profile_timing', help='Time the PDE-residual computation vs. network forward pass per denoising step, for wall-clock breakdown analysis', type=bool, default=False)
 @click.option('--noise_magnitude', help='Magnitude of noise to add for noisy observations', metavar='FLOAT', type=click.FloatRange(min=0), default=1.0, show_default=True)
 @click.option('--normalizer_path', help='Path to the normalizer', type=str, default=None)
 
@@ -1514,8 +1513,8 @@ def evaluate_checkpoint(network_pkl=None, net=None, device=None, batch_size=None
         # Generate simple process images: predictions + residuals across time
 
         # Save the raw per-timestep data needed for the accuracy-vs-step and
-        # residual-norm-vs-step convergence plots (rebuttal Tasks 1+2). Deliberately
-        # excludes 'all_batch_data' and the full residual images (redundant with the
+        # residual-norm-vs-step convergence plots. Deliberately excludes
+        # 'all_batch_data' and the full residual images (redundant with the
         # already-aggregated timestep_means/mins/maxs/norms scalars) to keep this small.
         tracking_dir = os.path.join(outdir, f"{model_kimg}_kimg")
         os.makedirs(tracking_dir, exist_ok=True)

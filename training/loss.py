@@ -177,9 +177,8 @@ class EDMLossResidual:
             pde_residual = compute_pde_loss(pde_loss_fn, pde_direction, noisy_pde_input, noisy_pde_output, device=images.device).unsqueeze(1)
         self.debug and print("Residual computed before forward pass, shape:", pde_residual.shape) # BS,1,H,W
 
-        # Severity scalar for the residual gate, computed from the raw (pre-normalization)
-        # residual so it isn't erased by the per-sample mean-centering below. log1p keeps it
-        # bounded without self-normalizing away the very magnitude information the gate needs.
+        # Severity scalar for the gate: raw residual (before mean-centering erases
+        # magnitude), log1p to keep it bounded without losing that magnitude.
         pde_residual_severity = torch.log1p(pde_residual.abs().mean(dim=[2, 3]))
 
         # Normalize the residual to have std = sigma_data

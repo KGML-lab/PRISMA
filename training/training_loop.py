@@ -32,15 +32,11 @@ import subprocess
 #----------------------------------------------------------------------------
 
 class _CPUUnpickler(pickle.Unpickler):
-    """Unpickler that forces any embedded torch tensor storage onto CPU.
+    """Unpickler that forces embedded torch tensor storage onto CPU.
 
-    Old network-snapshot-*.pkl files are plain `pickle.dump` output (not `torch.save`), so
-    `torch.load(f, map_location=...)` can't be used directly -- it fails the zip/format check
-    before it ever gets a chance to remap anything. Torch's own pickling hooks reconstruct each
-    tensor's storage via `torch.storage._load_from_bytes`, which internally calls
-    `torch.load(io.BytesIO(...))` with no map_location, so it defaults to whatever CUDA device
-    the tensor was saved from. Intercepting just that one call point is the standard way to force
-    everything to CPU regardless of the outer container format.
+    Plain `pickle.load` reconstructs tensors via `torch.storage._load_from_bytes`,
+    which defaults to whatever CUDA device they were saved from. Intercepting that
+    one call point is the standard way to force everything to CPU instead.
     """
     def find_class(self, module, name):
         if module == 'torch.storage' and name == '_load_from_bytes':
@@ -392,15 +388,10 @@ def training_loop(
         #     images_norm_gt = dataset_obj.output_data[random_indices]
 
 
-        # Save network snapshot.
-        # NOTE: only `ema` (the trained weights) is saved here. This used to also pickle
-        # `loss_fn`, `augment_pipe`, and `dataset_kwargs`, but nothing anywhere in the codebase
-        # ever reads those back out of a network-snapshot file (evaluation, generation, and the
-        # resume path all only ever access data['ema']) -- and loss_fn carries a live reference
-        # to the PDE-residual tracker's rolling window of recent training batches, which made
-        # snapshots balloon to many GB depending on batch size instead of reflecting actual
-        # model size (~250MB for this architecture). The tracker itself is unaffected: its plots
-        # and wandb logging happen independently of this snapshot.
+        # Save network snapshot. Only `ema` is saved -- evaluation, generation, and
+        # resume all only ever read data['ema'], and loss_fn holds a live reference to
+        # the PDE-residual tracker's batch history, which would otherwise balloon
+        # snapshot size well past actual model size (~250MB for this architecture).
         if (snapshot_ticks is not None) and (done or cur_tick % snapshot_ticks == 0):
             ema_snapshot = copy.deepcopy(ema).eval().requires_grad_(False)
             misc.check_ddp_consistency(ema_snapshot)
