@@ -73,8 +73,7 @@ are generated with a pseudo-spectral solver under periodic boundary
 conditions, with the initial vorticity field sampled from a Gaussian random
 field, downsampled to a 256x256 grid. We formulate this as next-step
 prediction (as with the Navier-Stokes experiments) so the PDE residual stays
-physically meaningful, giving a training set of ~12K samples and a test set
-of 600 samples. `dataset_generation/kolmogorov/prepare_kolmogorov_nexttime_mat.py`
+physically meaningful. `dataset_generation/kolmogorov/prepare_kolmogorov_nexttime_mat.py`
 prepares the sliding-window `.mat` files this repo's dataset class expects.
 
 `dataset_generation/{burgers,non-bounded-ns,static}/` contain data-generation
